@@ -9,11 +9,11 @@
 
 ## Active work
 
-- Open a PR targeting `main`.
+- PR creation is blocked because the connected GitHub app cannot access `BrandonLiang/mcp-job-insights`; the `init` branch is pushed and ready.
 
 ## Next steps
 
-1. Open a PR targeting `main`.
+1. Connect `BrandonLiang/mcp-job-insights` to the GitHub integration, then open the PR from `init` to `main`.
 
 ## Key decisions
 
