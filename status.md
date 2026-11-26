@@ -2,21 +2,22 @@
 
 ## Current state
 
-- M0 Blind core is implemented, live-verified, and pushed on branch `init`.
-- The README roadmap now distinguishes implemented M0 tools from later planned milestones.
-- Added the public Blind client and five FastMCP tools.
-- Verified all five tools over stdio, live topic/post reads, comments, and a three-area deep dive.
+- The user confirms an M0 PR already exists; new architecture/build changes should be pushed to its existing head branch.
+- Added `JobInsightsAPI` as an importable library façade and reduced `server.py` to a FastMCP adapter.
+- Added `pyproject.toml`, Python 3.12 pin, `uv.lock`, generated requirements export, Makefile/targets.mk, and unit/integration/e2e workflows.
+- Verification passed: 5 offline unit tests, 1 MCP stdio integration test, and live e2e smoke against public Blind pages.
 
 ## Active work
 
-- PR creation is blocked because the connected GitHub app cannot access `BrandonLiang/mcp-job-insights`; the `init` branch is pushed and ready.
+- Commit and push changes to the existing PR branch `init`.
 
 ## Next steps
 
-1. Connect `BrandonLiang/mcp-job-insights` to the GitHub integration, then open the PR from `init` to `main`.
+1. Commit and push these architecture/build changes to `init` so they appear in the existing PR.
 
 ## Key decisions
 
 - Blind access is limited to public topic and post pages; `/search/`, authentication, and access-control workarounds are excluded.
 - Empty search results are reported as lack of matching public evidence, never as proof that a policy does not exist.
 - The follow-on checklist begins after M2–M4 because the M2 source tool is not yet implemented.
+- The current library API is `job_insights.JobInsightsAPI`; the MCP transport delegates to it.

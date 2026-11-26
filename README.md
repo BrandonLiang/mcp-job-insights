@@ -11,11 +11,12 @@ language, from an agent harness (Claude Code, Codex, Cursor):
 
 ## What it is
 
-One MCP server (`job-insights`, Python, FastMCP, stdio) that pulls from
-**several sources, each chosen for what it's actually good at** — because
-no single source answers all 10 areas. Blind is the gossip layer; official
-filings answer the fact questions better than Blind ever could; Levels.fyi
-answers comp better than any thread.
+A reusable Python research library with a public MCP server adapter
+(`job-insights`, FastMCP, stdio) that pulls from **several sources, each
+chosen for what it's actually good at** — because no single source answers
+all 10 areas. Blind is the gossip layer; official filings answer the fact
+questions better than Blind ever could; Levels.fyi answers comp better than
+any thread.
 
 | Tool | Source | What it does |
 |---|---|---|
@@ -33,6 +34,25 @@ Compensation also comes from a **separate, first-party MCP server**:
 percentiles by level, company pay ladders, new-offer equity, company
 comparisons, vesting schedules). See Milestone M1 below; it is registered
 alongside this server, not inside it.
+
+## Design principle: two interfaces, one implementation
+
+The project exposes the same research behavior through two separate
+interfaces: public MCP tools for agents and an internal, importable Python
+library API for downstream code. The library owns source clients and research
+orchestration; `server.py` stays a thin FastMCP adapter. This keeps business
+logic independent of the transport and avoids maintaining separate agent and
+library implementations. See [DESIGN.md](DESIGN.md) for the boundary and
+current M0 API.
+
+Downstream Python callers use the same API without starting an MCP session:
+
+```python
+from job_insights import JobInsightsAPI
+
+insights = JobInsightsAPI()
+evidence = insights.research_company("Tekion Corp", "culture and WLB")
+```
 
 ## The 10 research areas (deep dive checklist)
 
@@ -144,15 +164,24 @@ Prior art worth reading before you extend this:
 
 ```bash
 cd ~/workspace/mcp-job-insights
-python3.12 -m venv .venv  # Python 3.10 or later is required
-.venv/bin/pip install -r requirements.txt
+python3.12 -m pip install uv
+make setup
 ```
 
-The server keeps its six-hour response cache in `.cache/` by default. Set
+Python 3.12 is the supported environment for this project. Dependency
+constraints live in `pyproject.toml`; `uv.lock` records the resolved versions,
+and `requirements.txt` is an exported compatibility file. The server keeps
+its six-hour response cache under `~/.cache/job-insights` by default. Set
 `JOB_INSIGHTS_CACHE_DIR` to use another writable location.
 
-`requirements.txt` pins `mcp[cli]>=1.0,<2` — v2 renamed FastMCP to
-MCPServer, so v1 is pinned (same lesson as `~/workspace/sports-kg-agent/`).
+Use `make help` to list targets. Common commands are `make resolve`,
+`make update`, `make install`, `make unit`, `make integration`, `make e2e`,
+and `make instructions`. Unit and integration tests do not make live Blind
+requests; `make e2e` does.
+
+`pyproject.toml` constrains `mcp[cli]` to version 1 because this server uses
+the v1 FastMCP API. Resolve and install dependencies through `uv`; use
+`requirements.txt` only when a pip-compatible export is needed.
 
 ## Use in Claude Code
 
@@ -204,7 +233,7 @@ Then in Codex: `research Tekion culture on Blind` — Codex will call
 ## Verify the MCP server
 
 ```bash
-.venv/bin/python test_client.py
+make e2e
 ```
 
 Spawns the real server over stdio (the way Claude Code / Codex will),

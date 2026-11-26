@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "job-insights"
+version = "0.1.0"
+description = "Company research evidence APIs and an MCP server for agents"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mcp[cli]>=1.0,<2",
+    "httpx>=0.27,<1",
+    "beautifulsoup4>=4.12,<5",
+]
+
+[project.scripts]
+job-insights = "server:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<9"]
+
+[tool.setuptools]
+packages = ["job_insights"]
+py-modules = ["blind_client", "server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -p no:cacheprovider"
+markers = [
+    "unit: offline tests for library behavior",
+    "integration: tests of MCP stdio transport and tool registration",
+]

@@ -28,9 +28,12 @@ TOKEN_STOPWORDS = {
     "are", "any", "about", "into", "was", "has", "have", "company",
     "corp", "corporation", "inc", "limited", "ltd",
 }
-DEFAULT_CACHE_DIR = Path(os.environ.get(
-    "JOB_INSIGHTS_CACHE_DIR", str(Path(__file__).parent / ".cache")
-))
+DEFAULT_CACHE_DIR = Path(
+    os.environ.get(
+        "JOB_INSIGHTS_CACHE_DIR",
+        str(Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "job-insights"),
+    )
+)
 BLOCKED_MESSAGE = (
     "Blind blocked this public request. No workaround was attempted; "
     "retry manually in a browser if appropriate."
