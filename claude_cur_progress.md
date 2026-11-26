@@ -6,6 +6,7 @@
 - Implemented M0: public Blind topic-page client, robots.txt checks, honest User-Agent, 1.5-second spacing, six-hour disk cache, and five MCP tools.
 - Live-verified the five tools over stdio, including source post comments and a three-area deep dive.
 - Updated roadmap status to avoid presenting M2–M4 as implemented in this checkout; independent review found and fixed redirect-policy and documentation issues.
+- Committed M0 as `e7927a9` and pushed `init`; corrected the final roadmap sequence after review.
 
 ## Design decisions
 
@@ -14,7 +15,7 @@
 
 ## TODOs
 
-- Commit and push the M0 PR from `init` to `main`.
+- Create the PR from `init` to `main`.
 
 ## Thoughts and insights
 

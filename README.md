@@ -242,7 +242,7 @@ pay bands), prefer the official sources (MyVisaJobs, WARN/EDGAR,
 Levels.fyi) over Blind; use Blind for what it's actually for — what it
 feels like inside, and rumors labelled as rumors.
 
-## What to build next (after M3–M4)
+## What to build next (after M2–M4)
 
 1. **A second company, live.** Run `deep_dive_company` + `visa_sponsorship`
    on a company you know well (e.g. your current / past employer) and judge
