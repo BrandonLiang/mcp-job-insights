@@ -1,0 +1,4 @@
+# Python 3.10+ is required by the MCP v1 runtime and this server's type syntax.
+mcp[cli]>=1.0,<2
+httpx>=0.27,<1
+beautifulsoup4>=4.12,<5
