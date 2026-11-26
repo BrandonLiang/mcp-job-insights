@@ -2,18 +2,18 @@
 
 ## Current state
 
-- The user confirms an M0 PR already exists; new architecture/build changes should be pushed to its existing head branch.
+- The user confirms an M0 PR already exists; implementation and build changes are pushed to its `init` head branch.
 - Added `JobInsightsAPI` as an importable library façade and reduced `server.py` to a FastMCP adapter.
 - Added `pyproject.toml`, Python 3.12 pin, `uv.lock`, generated requirements export, Makefile/targets.mk, and unit/integration/e2e workflows.
 - Verification passed: 5 offline unit tests, 1 MCP stdio integration test, and live e2e smoke against public Blind pages.
 
 ## Active work
 
-- Commit and push changes to the existing PR branch `init`.
+- No implementation work is currently pending.
 
 ## Next steps
 
-1. Commit and push these architecture/build changes to `init` so they appear in the existing PR.
+1. Review CI and respond to any feedback on the existing PR.
 
 ## Key decisions
 

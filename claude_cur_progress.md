@@ -12,6 +12,7 @@
 - Implemented `JobInsightsAPI` in `job_insights/`, kept `server.py` as a thin adapter, and added `DESIGN.md`.
 - Added Python 3.12 uv project metadata and lock, exported requirements, Make targets, and offline unit/integration tests.
 - Verification: 5 unit tests and 1 MCP stdio integration test pass; fresh-cache live e2e passes against Blind.
+- Commit `9ce9559` pushed to `origin/init`; it updates the existing PR head. Working tree is clean.
 
 ## Design decisions
 
@@ -20,7 +21,7 @@
 
 ## TODOs
 
-- Commit and push these changes to branch `init`, the existing PR head.
+- Review CI and respond to feedback on the existing PR.
 
 ## Thoughts and insights
 
