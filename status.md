@@ -9,6 +9,7 @@
 - Self-review fixes are implemented: the roadmap exercise uses only M0 tools, and topic-card company matching is a contiguous normalized token sequence that supports acronyms and fails closed if no usable token exists.
 - Added regression coverage for HP, 3M, AT&T, and an unmatchable one-character company name.
 - Verification passed: 9 offline unit tests, 1 MCP stdio integration test, and fresh-cache live e2e smoke against public Blind pages.
+- Self-review finding addressed: the live e2e smoke check now requires non-empty post text and respects the 6,000-character cap without assuming every chosen public post has comments.
 
 ## Active work
 
@@ -16,7 +17,7 @@
 
 ## Next steps
 
-1. Commit and push the review fixes to `init` so they appear in the existing PR.
+1. Commit and push the review fix to `init` so it appears in the existing PR.
 
 ## Key decisions
 

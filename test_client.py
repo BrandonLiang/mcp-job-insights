@@ -57,10 +57,11 @@ async def main() -> None:
                 post = await session.call_tool("read_blind_post", {"url": posts[0]["url"]})
                 post_data = _decode_result(post)
                 print("Read post:", post_data.get("title", ""))
-                if len(post_data.get("text", "")) > 6_000:
+                post_text = post_data.get("text", "")
+                if not post_text.strip():
+                    raise RuntimeError("Post result did not include public post text")
+                if len(post_text) > 6_000:
                     raise RuntimeError("Post result exceeded the 6,000-character cap")
-                if "Reply" not in post_data.get("text", ""):
-                    raise RuntimeError("Post result did not include its public comments")
 
             deep_dive = await session.call_tool(
                 "deep_dive_company",
