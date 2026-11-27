@@ -21,7 +21,7 @@
 
 ## TODOs
 
-- Review CI and respond to feedback on the existing PR.
+- Commit and push the self-review fixes to `init` so they appear in the existing PR.
 
 ## Thoughts and insights
 

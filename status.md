@@ -6,6 +6,9 @@
 - Added `JobInsightsAPI` as an importable library façade and reduced `server.py` to a FastMCP adapter.
 - Added `pyproject.toml`, Python 3.12 pin, `uv.lock`, generated requirements export, Makefile/targets.mk, and unit/integration/e2e workflows.
 - Verification passed: 5 offline unit tests, 1 MCP stdio integration test, and live e2e smoke against public Blind pages.
+- Self-review fixes are implemented: the roadmap exercise uses only M0 tools, and topic-card company matching is a contiguous normalized token sequence that supports acronyms and fails closed if no usable token exists.
+- Added regression coverage for HP, 3M, AT&T, and an unmatchable one-character company name.
+- Verification passed: 9 offline unit tests, 1 MCP stdio integration test, and fresh-cache live e2e smoke against public Blind pages.
 
 ## Active work
 
@@ -13,7 +16,7 @@
 
 ## Next steps
 
-1. Review CI and respond to any feedback on the existing PR.
+1. Commit and push the review fixes to `init` so they appear in the existing PR.
 
 ## Key decisions
 

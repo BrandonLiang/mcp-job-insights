@@ -25,7 +25,7 @@ MAX_HTML_BYTES = 2_000_000
 MAX_REDIRECTS = 3
 TOKEN_STOPWORDS = {
     "and", "the", "for", "from", "with", "what", "does", "how", "who",
-    "are", "any", "about", "into", "was", "has", "have", "company",
+    "are", "any", "about", "into", "of", "was", "has", "have", "company",
     "corp", "corporation", "inc", "limited", "ltd",
 }
 DEFAULT_CACHE_DIR = Path(
@@ -38,6 +38,27 @@ BLOCKED_MESSAGE = (
     "Blind blocked this public request. No workaround was attempted; "
     "retry manually in a browser if appropriate."
 )
+
+
+def _significant_tokens(text: str) -> list[str]:
+    """Normalize text to meaningful tokens while preserving acronym parts."""
+    return [
+        token for token in re.findall(r"[a-z0-9]+", text.lower())
+        if token not in TOKEN_STOPWORDS
+    ]
+
+
+def _contains_token_sequence(text: str, phrase: str) -> bool:
+    """Match a company phrase as a contiguous token sequence, not a substring."""
+    phrase_tokens = _significant_tokens(phrase)
+    text_tokens = _significant_tokens(text)
+    if not phrase_tokens or len("".join(phrase_tokens)) < 2:
+        return False
+    token_count = len(phrase_tokens)
+    return any(
+        text_tokens[index:index + token_count] == phrase_tokens
+        for index in range(len(text_tokens) - token_count + 1)
+    )
 
 
 class BlindError(RuntimeError):
@@ -214,7 +235,6 @@ class BlindClient:
         soup = BeautifulSoup(html, "html.parser")
         posts: list[BlindPost] = []
         terms = _terms(query) or list(QUESTION_TOPICS.get(topic, ()))
-        company_terms = [term for term in _terms(company) if term not in TOKEN_STOPWORDS]
         seen_urls: set[str] = set()
         for link in soup.find_all("a", href=True):
             if not re.match(r"^/post/", link["href"]):
@@ -230,7 +250,7 @@ class BlindClient:
             text = article.get_text(" ", strip=True)
             # Topic pages contain global recommendations as well as company
             # posts. Require the company name in the card to exclude those.
-            if company_terms and not any(term in text.lower() for term in company_terms):
+            if not _contains_token_sequence(text, company):
                 continue
             score = _score(f"{title} {text}", terms)
             # If a topic page is reused for another topic, avoid returning

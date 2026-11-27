@@ -273,9 +273,10 @@ feels like inside, and rumors labelled as rumors.
 
 ## What to build next (after M2–M4)
 
-1. **A second company, live.** Run `deep_dive_company` + `visa_sponsorship`
-   on a company you know well (e.g. your current / past employer) and judge
-   the threads yourself — is the ranking picking the right threads?
+1. **A second company, live.** Run `deep_dive_company` and
+   `research_company` on a company you know well (e.g. your current / past
+   employer) and judge the threads yourself — is the ranking picking the
+   right threads? These are both available in M0.
 2. **Company type, properly.** Crunchbase (paid API) for startups, SEC EDGAR
    (free API) for public companies — a `company_profile` tool.
 3. **Authenticated mode (opt-in only).** If you want your Blind feed / private
