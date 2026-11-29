@@ -122,6 +122,14 @@ Glassdoor/Fishbowl are likely bot-protected like Blind — if a source
 blocks automation, the tool reports the block and the browser fallback
 rather than evading it. Benefits detail has no good aggregator anywhere.
 
+### M5 — Publish to the official MCP Registry 🧭 PLANNED
+Package the server for repeatable installation, add and validate a
+`server.json` registry manifest, and publish it to the
+[official MCP Registry](https://registry.modelcontextprotocol.io/). Update
+the user installation guide to install `mcp-job-insights` from its registry
+listing through a compatible MCP client, rather than requiring a local
+checkout. Keep the local setup below for development and contributing.
+
 ## How it works (the honest version)
 
 There is **no public Blind API**. The Blind tools read Blind's *public*
@@ -160,7 +168,7 @@ Prior art worth reading before you extend this:
   TeamBlind's ToS may prohibit browser automation. That is the route to take
   if you want your own feed / private channels; it is not built here.
 
-## Setup
+## Development setup
 
 ```bash
 cd ~/workspace/mcp-job-insights
@@ -183,7 +191,16 @@ requests; `make e2e` does.
 the v1 FastMCP API. Resolve and install dependencies through `uv`; use
 `requirements.txt` only when a pip-compatible export is needed.
 
-## Use in Claude Code
+## Install from the MCP Registry
+
+Once M5 is complete, find `mcp-job-insights` in the
+[official MCP Registry](https://registry.modelcontextprotocol.io/) and install
+it through an MCP client that supports registry listings. The registry listing
+will provide the package and transport details the client needs. Registry
+publication and direct installation are planned; until then, use the local
+Claude Code setup below.
+
+## Use in Claude Code (local checkout)
 
 Register this server:
 
@@ -281,7 +298,7 @@ pay bands), prefer the official sources (MyVisaJobs, WARN/EDGAR,
 Levels.fyi) over Blind; use Blind for what it's actually for — what it
 feels like inside, and rumors labelled as rumors.
 
-## What to build next (after M2–M4)
+## What to build next (after M2–M5)
 
 1. **A second company, live.** Run `deep_dive_company` and
    `research_company` on a company you know well (e.g. your current / past
@@ -294,6 +311,3 @@ feels like inside, and rumors labelled as rumors.
    yourself in a browser, the server reuses your session, and it never
    stores your password. Keep it behind an explicit flag, with the ToS
    warning in the README.
-4. **Publish it (optional).** `pyproject.toml` + PyPI (`uvx job-insights`)
-   + a `server.json` for the official MCP Registry, like the sports-kg
-   server's `mcp_config.json`. Only after (1) proves the ranking is good.
