@@ -14,14 +14,17 @@
 - Added planned M5 for packaging and publishing `mcp-job-insights` to the official MCP Registry, and documented registry-based installation as the planned end-user path while retaining local setup instructions for contributors.
 - Added `update-requirements` as the shared prerequisite for documented make commands. It creates or validates the Python 3.12 venv, then synchronizes `requirements.txt` into it before running the requested task.
 - Expanded M5 in README with registry identity and PyPI ownership marker, versioned PyPI release, `server.json` packaging/validation, `mcp-publisher` publishing, and registry verification/install-guide updates.
+- Added GitHub Actions CI for unit/integration checks on pushes and pull requests, plus a version-checked tagged release pipeline for PyPI Trusted Publishing and MCP Registry OIDC publication. Added the registry listing draft and `server.json` metadata to the repo. External setup remains: configure PyPI Trusted Publishing and confirm the package name is available.
+- Release preparation checks now also ensure `server.json` references the pyproject PyPI name and that the README's `mcp-name` marker matches the Registry identity.
 
 ## Active work
 
-- No implementation work is currently pending.
+- CI workflows and the Registry manifest draft are implemented; first package/Registry publication is still pending external account configuration.
 
 ## Next steps
 
-1. Commit and push the review fix to `init` so it appears in the existing PR.
+1. Configure PyPI Trusted Publishing for `BrandonLiang/mcp-job-insights` with workflow `.github/workflows/release.yml` and environment `pypi`.
+2. Confirm the PyPI distribution name `job-insights` is available/owned, then publish a version-matched `vX.Y.Z` tag after CI is green.
 
 ## Key decisions
 

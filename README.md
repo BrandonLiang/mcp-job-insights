@@ -18,6 +18,35 @@ all 10 areas. Blind is the gossip layer; official filings answer the fact
 questions better than Blind ever could; Levels.fyi answers comp better than
 any thread.
 
+## MCP Registry listing draft (M5)
+
+**Title:** MCP Job Insights
+
+**Registry name:** `io.github.BrandonLiang/mcp-job-insights`
+
+**Short description:** Use one MCP interface to request a ten-topic company deep dive with source-linked Blind evidence.
+
+**Detailed description:** MCP Job Insights gives an agent a focused set of
+tools for researching companies across ten workplace areas: immigration
+sponsorship, work authorization, layoffs, culture, company type, compensation,
+benefits, location and remote work, work-life balance, and red flags. Ask a
+natural-language question with `research_company`, explore selected or all
+areas with `deep_dive_company`, search one topic with `search_blind`, and open
+a public thread with `read_blind_post`. Results include source URLs and
+evidence for the agent to synthesize.
+
+The implemented source is Blind's public company topic and post pages. The
+server does not log in or use Blind's `/search/` endpoint. MyVisaJobs,
+Layoffs.fyi/WARN/SEC EDGAR, and review sites are planned M2–M4 sources, not
+queried by this release. Levels.fyi is a separate MCP server that can be
+registered alongside this one; its tools are not bundled here.
+
+**Initial package metadata:** PyPI distribution `job-insights`, version
+`0.1.0`, Python `>=3.12,<3.13`, `uvx` runtime, and stdio transport. No API key
+is required. Registry publishing is planned under M5.
+
+<!-- mcp-name: io.github.BrandonLiang/mcp-job-insights -->
+
 | Tool | Source | What it does |
 |---|---|---|
 | `search_blind(company, topic, limit)` | Blind (public pages) | **M0 implemented.** One topic for one company. Topics cover all 10 areas below. |
@@ -126,19 +155,23 @@ rather than evading it. Benefits detail has no good aggregator anywhere.
 Release the Python package and publish its install metadata to the
 [official MCP Registry](https://registry.modelcontextprotocol.io/):
 
-1. Choose the registry server identity (for GitHub publishing, the
-   `io.github.<owner>/<server>` namespace) and add the matching
-   `mcp-name: <server-identity>` marker to the package README. The Registry
-   uses this marker to verify that the PyPI package belongs to the listing.
-2. Tag a versioned release, build the Python distribution, and publish the
-   matching version to PyPI. The current distribution name is `job-insights`;
-   the registry identity and PyPI package name are separate identifiers.
-3. Add a `server.json` that references that exact PyPI package version and
-   describes its `uvx` runtime and stdio transport. Validate the manifest,
-   authenticate with `mcp-publisher`, and publish it to the Registry.
+1. The proposed identity is `io.github.BrandonLiang/mcp-job-insights`; keep
+   its `mcp-name` marker synchronized with the PyPI package README. The
+   Registry verifies that marker to confirm the package matches the listing.
+2. On a version tag, GitHub Actions runs unit and integration checks, builds
+   the Python distribution, and publishes the matching version to PyPI using
+   PyPI Trusted Publishing.
+3. The same release workflow validates and publishes `server.json` with
+   `mcp-publisher` using GitHub OIDC. The manifest references the exact PyPI
+   version, `uvx` runtime, and stdio transport.
 4. Verify the listing in the Registry and update the user installation guide
    to install `mcp-job-insights` through an MCP client that supports Registry
    listings. Keep the local setup below for development and contributing.
+
+Before enabling releases, configure a PyPI Trusted Publisher for this GitHub
+repository and the release workflow's `pypi` environment. Registry publishing
+uses the repository's GitHub identity and requires the release workflow's
+`id-token: write` permission.
 
 The Registry stores metadata, not the package itself. Clients use the listing
 to obtain the PyPI distribution and launch this stdio server locally.
@@ -201,6 +234,22 @@ Use `make help` to list targets. Common commands are `make resolve`,
 `make update-requirements`, `make update`, `make install`, `make unit`,
 `make integration`, `make e2e`, and `make instructions`. Unit and integration
 tests do not make live Blind requests; `make e2e` does.
+
+## CI and releases
+
+GitHub Actions runs `make test` and validates `server.json` on pushes and pull
+requests. The tagged release workflow (`v*`) checks that the Git tag,
+`pyproject.toml`, and `server.json` versions match; runs the same checks; builds
+the Python distributions; publishes the package to PyPI; then publishes the
+registry listing using GitHub OIDC. It does not run the live Blind e2e check
+during CI.
+
+Before the first release, configure PyPI Trusted Publishing for this repository
+using workflow `.github/workflows/release.yml` and GitHub environment `pypi`.
+The PyPI project name `job-insights` must be available and owned by this
+project. For each release, bump the versions in `pyproject.toml` and
+`server.json`, then push a matching `vX.Y.Z` tag. The registry version and
+PyPI package version must match exactly.
 
 `pyproject.toml` constrains `mcp[cli]` to version 1 because this server uses
 the v1 FastMCP API. Resolve and install dependencies through `uv`; use

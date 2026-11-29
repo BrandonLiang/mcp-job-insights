@@ -12,6 +12,7 @@
 - Implemented `JobInsightsAPI` in `job_insights/`, kept `server.py` as a thin adapter, and added `DESIGN.md`.
 - Added Python 3.12 uv project metadata and lock, exported requirements, Make targets, and offline unit/integration tests.
 - Verification: 5 unit tests and 1 MCP stdio integration test pass; fresh-cache live e2e passes against Blind.
+- Added GitHub Actions CI for PR/branch unit and integration checks and a tagged PyPI/Registry release pipeline using OIDC. Added the `server.json` draft and the proposed registry listing copy in README; M5 remains pending until PyPI/Registry configuration and publication.
 - Addressed the self-review finding in `test_client.py`: e2e now requires non-empty post text and applies the size cap without requiring a comment label on the selected post.
 - Commit `9ce9559` pushed to `origin/init`; it updates the existing PR head. Working tree is clean.
 

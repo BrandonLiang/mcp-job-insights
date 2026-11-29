@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build distribution
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Check release tag matches package version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import tomllib
+          from pathlib import Path
+
+          tag_version = os.environ["RELEASE_TAG"].removeprefix("v")
+          project = tomllib.loads(Path("pyproject.toml").read_text())
+          registry = json.loads(Path("server.json").read_text())
+          package_version = project["project"]["version"]
+          registry_version = registry["version"]
+          pypi_package = registry["packages"][0]
+          pypi_version = pypi_package["version"]
+          expected_marker = f'<!-- mcp-name: {registry["name"]} -->'
+          if not (tag_version == package_version == registry_version == pypi_version):
+              raise SystemExit(
+                  "Release tag, pyproject.toml, and server.json versions must match: "
+                  f"tag={tag_version}, package={package_version}, "
+                  f"registry={registry_version}, PyPI={pypi_version}"
+              )
+          if pypi_package["identifier"] != project["project"]["name"]:
+              raise SystemExit("server.json PyPI identifier must match pyproject.toml")
+          if expected_marker not in Path("README.md").read_text():
+              raise SystemExit("README.md mcp-name marker must match server.json name")
+
+      - name: Validate MCP Registry manifest
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar -xz mcp-publisher
+          ./mcp-publisher validate server.json
+          PY
+
+      - name: Run unit and integration checks
+        run: make test
+
+      - name: Build Python distributions
+        run: uv build
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
+
+  publish-pypi:
+    name: Publish package to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/job-insights
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+
+      - name: Publish distributions
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-registry:
+    name: Publish MCP Registry listing
+    needs: publish-pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Wait for the new PyPI version to be visible
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          for attempt in $(seq 1 24); do
+            if curl --fail --silent --show-error \
+              "https://pypi.org/pypi/job-insights/${version}/json" >/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "PyPI did not expose job-insights ${version} in time" >&2
+          exit 1
+
+      - name: Install MCP Registry publisher
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" \
+            | tar -xz mcp-publisher
+          sudo install mcp-publisher /usr/local/bin/mcp-publisher
+
+      - name: Publish listing using GitHub OIDC
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish server.json
