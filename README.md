@@ -240,6 +240,8 @@ Use `make help` to list targets. Common commands are `make resolve`,
 `make update-requirements`, `make update`, `make install`, `make unit`,
 `make integration`, `make e2e`, and `make instructions`. Unit and integration
 tests do not make live Blind requests; `make e2e` does.
+Unit tests live in `tests/unit/`; MCP stdio tests live in `tests/integration/`.
+The matching make targets select those directories directly.
 
 ## CI and releases
 
