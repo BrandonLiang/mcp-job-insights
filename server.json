@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.BrandonLiang/mcp-job-insights",
   "title": "MCP Job Insights",
-  "description": "Research companies with source-linked public Blind discussions and MyVisaJobs employer filing evidence.",
+  "description": "Research companies with public Blind discussions and MyVisaJobs visa filing evidence.",
   "repository": {
     "url": "https://github.com/BrandonLiang/mcp-job-insights",
     "source": "github"
