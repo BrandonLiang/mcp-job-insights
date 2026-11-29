@@ -1,2 +1,377 @@
-# mcp_blind_search_tool
-MCP Tool for search on Blind
+# mcp-job-insights — company research from an agent harness
+
+Research a company the way you'd actually evaluate an offer — in natural
+language, from an agent harness (Claude Code, Codex, Cursor):
+
+> "Do a full deep dive on Stripe: immigration sponsorship, H-1B, layoffs,
+> culture, comp, benefits, remote policy, WLB, and any red flags."
+> "Does Databricks sponsor H-1B? How much?"
+> "What does a senior engineer make at Google, base vs stock vs bonus?"
+> "Any layoffs at Meta in the last year? Rumors for next quarter?"
+
+## What it is
+
+A reusable Python research library with a public MCP server adapter
+(`job-insights`, FastMCP, stdio) that pulls from **several sources, each
+chosen for what it's actually good at** — because no single source answers
+all 10 areas. Blind is the gossip layer; official filings answer the fact
+questions better than Blind ever could; Levels.fyi answers comp better than
+any thread.
+
+## MCP Registry listing draft (M5)
+
+**Title:** MCP Job Insights
+
+**Registry name:** `io.github.BrandonLiang/mcp-job-insights`
+
+**Short description:** Use one MCP interface to request a ten-topic company deep dive with source-linked Blind evidence.
+
+**Detailed description:** MCP Job Insights gives an agent a focused set of
+tools for researching companies across ten workplace areas: immigration
+sponsorship, work authorization, layoffs, culture, company type, compensation,
+benefits, location and remote work, work-life balance, and red flags. Ask a
+natural-language question with `research_company`, explore selected or all
+areas with `deep_dive_company`, search one topic with `search_blind`, and open
+a public thread with `read_blind_post`. Results include source URLs and
+evidence for the agent to synthesize.
+
+The implemented source is Blind's public company topic and post pages. The
+server does not log in or use Blind's `/search/` endpoint. MyVisaJobs,
+Layoffs.fyi/WARN/SEC EDGAR, and review sites are planned M2–M4 sources, not
+queried by this release. Levels.fyi is a separate MCP server that can be
+registered alongside this one; its tools are not bundled here.
+
+**Initial package metadata:** PyPI distribution `job-insights`, version
+`0.1.0`, Python `>=3.12,<3.13`, `uvx` runtime, and stdio transport. No API key
+is required. Registry publishing is planned under M5.
+
+<!-- mcp-name: io.github.BrandonLiang/mcp-job-insights -->
+
+| Tool | Source | What it does |
+|---|---|---|
+| `search_blind(company, topic, limit)` | Blind (public pages) | **M0 implemented.** One topic for one company. Topics cover all 10 areas below. |
+| `get_company_topics(company)` | Blind | **M0 implemented.** Which topic pages exist for a company, with their URLs. No network. |
+| `read_blind_post(url)` | Blind | **M0 implemented.** Full text (capped ~6,000 chars) of one public Blind post, comments included. |
+| `research_company(company, question, max_posts)` | Blind | **M0 implemented.** Expands a question into the right Blind topics, fetches those topic pages, ranks threads against the question, returns the top threads with sources. The *agent* synthesizes the answer — the tool returns evidence, not a verdict. |
+| `deep_dive_company(company, areas, max_posts_per_area)` | Blind | **M0 implemented.** The full 10-area checklist in one call. Pass `areas` to run a subset. |
+| `visa_sponsorship(company)` | MyVisaJobs (DOL/USCIS filings) | **M2 planned; not implemented here.** H-1B (LCA) and green-card (LC/PERM) sponsorship counts, visa rank, overview URL. |
+| `layoff_history(company)` | Layoffs.fyi / WARN / SEC EDGAR | **M3 planned; not implemented here.** Dated layoff events with headcounts and sources. |
+| `culture_reviews(company)` | Glassdoor / Fishbowl / Comparably / Reddit | **M4 planned; not implemented here.** Culture, WLB, red flags, benefits from review sites. |
+
+Compensation also comes from a **separate, first-party MCP server**:
+**Levels.fyi** (`https://mcp.levels.fyi/`). Its free individual server provides
+pay and job tools and can be registered alongside this server; it is not part
+of `job-insights`. Levels.fyi also offers a separate employer compensation
+benchmark MCP at `https://mcp.levels.fyi/comp-benchmark`, with additional
+benchmarking tools and paid-plan access. See Milestone M1 below.
+
+## Design principle: two interfaces, one implementation
+
+The project exposes the same research behavior through two separate
+interfaces: public MCP tools for agents and an internal, importable Python
+library API for downstream code. The library owns source clients and research
+orchestration; `server.py` stays a thin FastMCP adapter. This keeps business
+logic independent of the transport and avoids maintaining separate agent and
+library implementations. See [DESIGN.md](DESIGN.md) for the boundary and
+current M0 API.
+
+Downstream Python callers use the same API without starting an MCP session:
+
+```python
+from job_insights import JobInsightsAPI
+
+insights = JobInsightsAPI()
+evidence = insights.research_company("Tekion Corp", "culture and WLB")
+```
+
+## The 10 research areas (deep dive checklist)
+
+1. **Immigration sponsorship** — EB-1 / EB-2 / EB-3, PERM, I-140, I-485
+2. **Work-authorization sponsorship** — H-1B, L-1, O-1
+3. **Layoffs** — history (recent years/months) + rumors for upcoming months
+4. **Working culture**
+5. **Company type** — public / FAANG / private / early-stage / growth-stage startup
+6. **Compensation** — sign-on, base, bonus, RSU/equity, refreshers, other incentives
+7. **Insurance & benefits** — health insurance (copay, coinsurance, premium per paycheck, max out-of-pocket), HSA/FSA, dental, vision, life, disability, pet, voluntary benefits, commuter, ergonomic reimbursement, wellness
+8. **Location / hybrid / fully remote**
+9. **Work-life balance**
+10. **Red flags** — management style, PIP, gaslighting, micromanagement, etc.
+
+## Which source answers which area
+
+| Area | Best source | Why |
+|---|---|---|
+| 1. Immigration sponsorship | `visa_sponsorship` (MyVisaJobs) | Counts from DOL/USCIS filings. Blind threads add timelines/anecdotes only. |
+| 2. Work authorization | `visa_sponsorship` for H-1B; Blind `work-authorization` topic for L-1/O-1 | No public database exists for L-1/O-1 — anecdotes are the only source, and the tool says so. |
+| 3. Layoffs | `layoff_history` (M3) | Dated, sourced events beat rumors. Rumors stay on Blind, labelled as rumors. |
+| 4. Culture | Blind `culture` + `culture_reviews` (M4) | Blind is strong here; Glassdoor adds rated reviews. Both are self-selected. |
+| 5. Company type | Public fact, not gossip | Crunchbase (startups) / SEC EDGAR (public). Blind threads help only on "what it feels like". |
+| 6. Compensation | **Levels.fyi MCP** (M1) | Verified offer data, base/stock/bonus split by level. Blind offer threads are the backup. Published pay bands: payband-mcp. |
+| 7. Benefits | Thin everywhere | No aggregator exists for premium/copay/OOP-max detail — it lives in offer letters and HR docs. Glassdoor benefits text is the best available; expect little and say so. |
+| 8. Location / remote | Blind `location-remote` + careers pages | RTO/hybrid threads are frequent and dated on Blind. |
+| 9. Work-life balance | Blind `work-life-balance` + `culture_reviews` (M4) | Team-specific — say which team, when the thread says so. |
+| 10. Red flags | Blind `red-flags` + `culture_reviews` (M4) | Most biased area: angry ex-employees post most. Present both sides when a thread is contested. |
+
+## Milestones (ranked, in order)
+
+### M0 — Blind core ✅ IMPLEMENTED
+The original build: five Blind tools, a 10-area taxonomy, and
+`deep_dive_company`. The client reads public company topic pages only and
+filters posts locally. It honors `robots.txt`, uses an identified User-Agent,
+spaces uncached requests by 1.5 seconds, caches pages for six hours, and
+fails clearly on access blocks. It only parses `<article>` posts, excluding
+the global trending sidebar; topic pages that return unrelated content are
+filtered by topic keywords. The stdio smoke client exercises all five tools.
+
+### M1 — Compensation via Levels.fyi MCP ✅ DONE (2026-11-26)
+No code — Levels.fyi ships a first-party MCP server. The free individual
+server provides compensation and job tools; a free sign-in adds more company
+data and a higher rate limit. The separate employer Compensation Data MCP
+provides advanced benchmarking tools, including percentiles, company
+comparisons and pay ladders, and requires employer access. Register the
+individual server alongside this one using the Claude Code command below.
+
+### M2 — Immigration & work authorization via MyVisaJobs 🧭 PLANNED
+Implement `visa_sponsorship(company)` using public MyVisaJobs employer search
+results for DOL LCA and green-card labor certification counts. Keep L-1/O-1
+clearly marked as having no public filing database and preserve the browser
+fallback if employer details block automated access.
+
+### M3 — Layoffs via Layoffs.fyi + WARN + EDGAR 🧭 PLANNED
+`layoff_history(company)`: dated events with headcounts and sources.
+Sources in order: Layoffs.fyi (community-curated tech layoffs), WARN Act
+filings (60-day advance notice — cuts visible before the news), SEC EDGAR
+8-K Item 2.05 for public companies. Rumors stay labelled as rumors.
+
+### M4 — Culture / WLB / red flags / benefits via Glassdoor & co. 🧭 PLANNED
+`culture_reviews(company)`: Glassdoor (category ratings, pros/cons,
+benefits section), Fishbowl (anonymous community, closest format to Blind),
+Comparably, Indeed, Reddit (official API where possible). Expectation:
+Glassdoor/Fishbowl are likely bot-protected like Blind — if a source
+blocks automation, the tool reports the block and the browser fallback
+rather than evading it. Benefits detail has no good aggregator anywhere.
+
+### M5 — Publish to the official MCP Registry 🧭 PLANNED
+Release the Python package and publish its install metadata to the
+[official MCP Registry](https://registry.modelcontextprotocol.io/):
+
+1. The proposed identity is `io.github.BrandonLiang/mcp-job-insights`; keep
+   its `mcp-name` marker synchronized with the PyPI package README. The
+   Registry verifies that marker to confirm the package matches the listing.
+2. On a version tag, GitHub Actions runs unit and integration checks, builds
+   the Python distribution, and publishes the matching version to PyPI using
+   PyPI Trusted Publishing.
+3. The same release workflow validates and publishes `server.json` with
+   `mcp-publisher` using GitHub OIDC. The manifest references the exact PyPI
+   version, `uvx` runtime, and stdio transport.
+4. Verify the listing in the Registry and update the user installation guide
+   to install `mcp-job-insights` through an MCP client that supports Registry
+   listings. Keep the local setup below for development and contributing.
+
+Before enabling releases, configure a PyPI Trusted Publisher for this GitHub
+repository and the release workflow's `pypi` environment. Registry publishing
+uses the repository's GitHub identity and requires the release workflow's
+`id-token: write` permission.
+
+The Registry stores metadata, not the package itself. Clients use the listing
+to obtain the PyPI distribution and launch this stdio server locally.
+
+## How it works (the honest version)
+
+There is **no public Blind API**. The Blind tools read Blind's *public*
+company pages, and do so in the most defensible way I could find:
+
+- **robots.txt first, fail closed.** Blind's robots.txt disallows `/search/`
+  for every user-agent, so this server **never fetches `/search/`**. "Search"
+  means: fetch the company's public topic page
+  (`/company/<Slug>/posts/<slug>-culture`) and filter/rank by keyword
+  locally, in our code. `/company/` pages are not disallowed.
+- **Honest User-Agent** (`job-insights-mcp/0.1`), **1.5s between requests**,
+  **6h disk cache** (`.cache/`, repeat questions cost zero requests).
+- **No login, no cookies, no private channels.** Those are gated to verified
+  employees of that company.
+- **Fails loudly.** Blind began returning 403 to automated requests around
+  September 2026 (reported by payband-mcp, formerly blind-mcp). If that
+  happens, the tools return a `BlindBlocked` error explaining it — never an
+  empty result that would read as "no discussion found", and never a spoofed
+  browser User-Agent to get around it.
+- **No dataset building.** Personal research at human pace only. Blind's
+  Terms of Use prohibit crawling / scraping / data mining without explicit
+  permission from Teamblind. If Blind asks us to stop, we stop.
+
+The same rules apply to every source added in M2–M4: public pages or
+official APIs only, honest identification, cache + spacing, fail loudly,
+no evasion. payband-mcp's stance is the model here — it refused to spoof a
+browser UA to beat Blind's WAF and pivoted to job-board APIs instead.
+
+Prior art worth reading before you extend this:
+- **payband-mcp** (`dheerajjha/payband-mcp`, ex `blind-mcp`) — had Blind
+  tools, disabled them by default after the Sep 2026 403s, and documents the
+  good-citizen rules (robots.txt, cache, spacing) this server copies.
+- **teamblind-mcp** (`usrivastava92/teamblind-mcp`) — the other honest route:
+  a Playwright browser where *you* log in yourself, and the server reuses
+  your session to read your feed and private channels. It warns that
+  TeamBlind's ToS may prohibit browser automation. That is the route to take
+  if you want your own feed / private channels; it is not built here.
+
+## Development setup
+
+```bash
+cd ~/workspace/mcp-job-insights
+python3.12 -m pip install uv
+make setup
+```
+
+Python 3.12 is the supported environment for this project. Dependency
+constraints live in `pyproject.toml`; `uv.lock` records the resolved versions,
+and `requirements.txt` is an exported compatibility file. The server keeps
+its six-hour response cache under `~/.cache/job-insights` by default. Set
+`JOB_INSIGHTS_CACHE_DIR` to use another writable location.
+
+Every documented make target creates `.venv` if needed and installs the locked
+`requirements.txt` dependencies into it before running the requested target.
+Use `make help` to list targets. Common commands are `make resolve`,
+`make update-requirements`, `make update`, `make install`, `make unit`,
+`make integration`, `make e2e`, and `make instructions`. Unit and integration
+tests do not make live Blind requests; `make e2e` does.
+
+## CI and releases
+
+GitHub Actions runs `make test` and validates `server.json` on pushes and pull
+requests. The tagged release workflow (`v*`) checks that the Git tag,
+`pyproject.toml`, and `server.json` versions match; runs the same checks; builds
+the Python distributions; publishes the package to PyPI; then publishes the
+registry listing using GitHub OIDC. It does not run the live Blind e2e check
+during CI.
+
+Before the first release, configure PyPI Trusted Publishing for this repository
+using workflow `.github/workflows/release.yml` and GitHub environment `pypi`.
+The PyPI project name `job-insights` must be available and owned by this
+project. For each release, bump the versions in `pyproject.toml` and
+`server.json`, then push a matching `vX.Y.Z` tag. The registry version and
+PyPI package version must match exactly.
+
+`pyproject.toml` constrains `mcp[cli]` to version 1 because this server uses
+the v1 FastMCP API. Resolve and install dependencies through `uv`; use
+`requirements.txt` only when a pip-compatible export is needed.
+
+## Install from the MCP Registry
+
+Once M5 is complete, find `mcp-job-insights` in the
+[official MCP Registry](https://registry.modelcontextprotocol.io/) and install
+it through an MCP client that supports registry listings. The registry listing
+will provide the package and transport details the client needs. Registry
+publication and direct installation are planned; until then, use the local
+Claude Code setup below.
+
+## Use in Claude Code (local checkout)
+
+Register this server:
+
+```bash
+claude mcp add --scope user job-insights -- /path/to/mcp-job-insights/.venv/bin/python /path/to/mcp-job-insights/server.py
+```
+
+Register the free Levels.fyi server separately:
+
+```bash
+claude mcp add --scope user --transport http levels-fyi https://mcp.levels.fyi/
+```
+
+This connects the individual compensation and jobs server. The employer
+benchmark server is a separate product and uses
+`https://mcp.levels.fyi/comp-benchmark` with Levels.fyi employer access.
+
+Or in `~/.claude.json` / `.mcp.json`, together with Levels.fyi (M1):
+
+```json
+{
+  "mcpServers": {
+    "job-insights": {
+      "command": "/path/to/mcp-job-insights/.venv/bin/python",
+      "args": ["/path/to/mcp-job-insights/server.py"]
+    },
+    "levels-fyi": {
+      "type": "http",
+      "url": "https://mcp.levels.fyi/"
+    }
+  }
+}
+```
+
+Then ask, in plain language:
+
+> "Use job-insights to research Tekion's culture and work-life balance, and cite the threads."
+> "Does Google sponsor H-1B? Use job-insights."
+> "What does a senior engineer make at Databricks? Use levels-fyi."
+
+## Use in Codex
+
+In `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.job-insights]
+command = "/path/to/mcp-job-insights/.venv/bin/python"
+args = ["/path/to/mcp-job-insights/server.py"]
+
+[mcp_servers.levels-fyi]
+url = "https://mcp.levels.fyi/"
+```
+
+Then in Codex: `research Tekion culture on Blind` — Codex will call
+`research_company`, then `read_blind_post` on the threads it wants in full.
+
+## Verify the MCP server
+
+```bash
+make e2e
+```
+
+Spawns the real server over stdio (the way Claude Code / Codex will),
+lists the five M0 tools, calls `get_company_topics`, runs a live
+`research_company("Tekion Corp", "culture and work-life balance")`, reads a
+matching post if one is available, and runs a three-area `deep_dive_company`.
+
+**Verified 2026-11-26:** all five M0 tools were listed over stdio; Blind
+robots.txt and company topic pages returned HTTP 200; research returned
+Tekion culture and WLB threads; `read_blind_post` returned post text and
+comments; and a three-area `deep_dive_company` returned 0 matching
+immigration-sponsorship posts rather than unrelated posts. During this
+run, a parser mismatch with Blind's current markup was fixed: topic cards
+link through article cards, while comments live in a separate section.
+Two environment quirks were also addressed:
+1. This VM's `NO_PROXY` contains bracketed IPv6 entries that make httpx
+   fail every proxied request (`Invalid port: ':1]'`). The clients
+   override `NO_PROXY` in-process to `localhost,127.0.0.1`. Harmless on a
+   normal machine.
+2. The MCP stdio test harness must pass `env=os.environ` explicitly, or
+   the server subprocess loses the egress-proxy variables and its TLS
+   handshake fails. Same — harmless on a normal machine.
+
+## Evidence quality — read this before trusting an answer
+
+Blind posts are **anonymous and self-selected**. Loud complaints are
+over-represented; happy employees rarely post. A few threads are leads,
+not a survey. The server's `research_company` says this in every result,
+and the agent should: cite thread URLs, say when only 1–2 threads support
+a claim, and present both sides when a thread is contested (e.g. a
+short-seller allegation denied by the company). Salary figures on Blind
+are self-reported and often in local currency — check the thread, don't
+quote a number from a title. For facts (sponsorship counts, layoff dates,
+pay bands), prefer the official sources (MyVisaJobs, WARN/EDGAR,
+Levels.fyi) over Blind; use Blind for what it's actually for — what it
+feels like inside, and rumors labelled as rumors.
+
+## What to build next (after M2–M5)
+
+1. **A second company, live.** Run `deep_dive_company` and
+   `research_company` on a company you know well (e.g. your current / past
+   employer) and judge the threads yourself — is the ranking picking the
+   right threads? These are both available in M0.
+2. **Company type, properly.** Crunchbase (paid API) for startups, SEC EDGAR
+   (free API) for public companies — a `company_profile` tool.
+3. **Authenticated mode (opt-in only).** If you want your Blind feed / private
+   channels, add a Playwright mode modelled on teamblind-mcp: you log in
+   yourself in a browser, the server reuses your session, and it never
+   stores your password. Keep it behind an explicit flag, with the ToS
+   warning in the README.

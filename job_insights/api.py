@@ -1,0 +1,131 @@
+"""Application-level company research API, independent of MCP transports."""
+
+from __future__ import annotations
+
+from typing import Any, Protocol
+
+from blind_client import BlindClient, BlindPost, post_to_dict, topics_for_question
+
+DEFAULT_POST_LIMIT = 10
+MAX_POSTS_PER_AREA = 20
+
+
+class BlindSource(Protocol):
+    """Interface required by the library orchestration layer."""
+
+    def get_company_topics(self, company: str) -> list[dict[str, str]]: ...
+
+    def search_blind(
+        self, company: str, topic: str, limit: int = DEFAULT_POST_LIMIT, query: str = ""
+    ) -> list[BlindPost]: ...
+
+    def read_blind_post(self, url: str) -> dict[str, str]: ...
+
+
+class JobInsightsAPI:
+    """Reusable company research operations for MCP and Python callers.
+
+    The API owns orchestration and output shaping, while ``BlindClient`` owns
+    HTTP, robots.txt, caching, and page parsing. Callers can inject a client
+    implementation for tests or additional data sources without importing MCP.
+    """
+
+    def __init__(self, blind_client: BlindSource | None = None) -> None:
+        self._blind = blind_client or BlindClient()
+
+    def get_company_topics(self, company: str) -> list[dict[str, str]]:
+        """List known topic URLs without making a network request."""
+        return self._blind.get_company_topics(company)
+
+    def search_blind(
+        self, company: str, topic: str, limit: int = DEFAULT_POST_LIMIT
+    ) -> list[dict[str, Any]]:
+        """Return locally filtered, source-linked posts from one public topic page."""
+        posts = self._blind.search_blind(company, topic, limit)
+        return [post_to_dict(post) for post in posts]
+
+    def read_blind_post(self, url: str) -> dict[str, str]:
+        """Return one public post and available comments, capped by the client."""
+        return self._blind.read_blind_post(url)
+
+    def research_company(
+        self,
+        company: str,
+        question: str,
+        max_posts: int = DEFAULT_POST_LIMIT,
+    ) -> dict[str, Any]:
+        """Return ranked evidence for a question; synthesis remains with the caller."""
+        if not question.strip():
+            raise ValueError("question must not be empty")
+        if not 1 <= max_posts <= MAX_POSTS_PER_AREA:
+            raise ValueError(f"max_posts must be between 1 and {MAX_POSTS_PER_AREA}")
+        topics = topics_for_question(question)
+        results: list[dict[str, Any]] = []
+        seen_urls: set[str] = set()
+        for topic in topics:
+            posts = self._blind.search_blind(company, topic, max_posts, query=question)
+            for result in self._rank_posts(posts, question, max_posts):
+                url = str(result["url"])
+                if url not in seen_urls:
+                    seen_urls.add(url)
+                    results.append(result)
+        results.sort(key=lambda row: int(row["score"]), reverse=True)
+        return {
+            "company": company,
+            "question": question,
+            "topics_searched": topics,
+            "posts": results[:max_posts],
+            "evidence_note": (
+                "Blind posts are anonymous and self-selected; these results are leads, "
+                "not a representative survey or a factual verdict. Cite the linked threads."
+            ),
+        }
+
+    def deep_dive_company(
+        self,
+        company: str,
+        areas: list[str] | None = None,
+        max_posts_per_area: int = 5,
+    ) -> dict[str, Any]:
+        """Return public Blind evidence grouped by requested checklist areas."""
+        if not 1 <= max_posts_per_area <= MAX_POSTS_PER_AREA:
+            raise ValueError(
+                f"max_posts_per_area must be between 1 and {MAX_POSTS_PER_AREA}"
+            )
+        available = self._blind.get_company_topics(company)
+        topic_names = [item["topic"] for item in available]
+        selected = topic_names if areas is None else areas
+        unknown = sorted(set(selected) - set(topic_names))
+        if unknown:
+            raise ValueError(
+                f"Unknown areas: {', '.join(unknown)}. Choose from: {', '.join(topic_names)}"
+            )
+        results = {}
+        for topic in selected:
+            posts = self._blind.search_blind(company, topic, max_posts_per_area)
+            results[topic] = [post_to_dict(post) for post in posts]
+        return {
+            "company": company,
+            "areas": results,
+            "evidence_note": (
+                "Blind posts are anonymous and self-selected. Empty areas mean no matching "
+                "public posts were found on that topic page, not that the company has no such policy."
+            ),
+        }
+
+    @staticmethod
+    def _rank_posts(
+        posts: list[BlindPost], question: str, limit: int
+    ) -> list[dict[str, object]]:
+        """Rank evidence for a question while preserving source URLs."""
+        words = [
+            word for word in question.lower().replace("?", " ").split()
+            if len(word) > 2
+        ]
+        ranked = []
+        for post in posts:
+            data = post_to_dict(post)
+            text = f"{post.title} {post.text}".lower()
+            data["score"] = post.score + sum(text.count(word) for word in set(words))
+            ranked.append(data)
+        return sorted(ranked, key=lambda row: int(row["score"]), reverse=True)[:limit]

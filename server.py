@@ -1,0 +1,64 @@
+"""FastMCP server exposing public Blind company research evidence."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+
+from job_insights import JobInsightsAPI
+
+SERVER_NAME = "job-insights"
+DEFAULT_POST_LIMIT = 10
+
+mcp = FastMCP(SERVER_NAME)
+api = JobInsightsAPI()
+
+
+@mcp.tool()
+def get_company_topics(company: str) -> list[dict[str, str]]:
+    """List the 10 known Blind topic page URLs for a company; makes no network request."""
+    return api.get_company_topics(company)
+
+
+@mcp.tool()
+def search_blind(
+    company: str, topic: str, limit: int = DEFAULT_POST_LIMIT
+) -> list[dict[str, Any]]:
+    """Search one public topic page locally for one company; never calls Blind /search/."""
+    return api.search_blind(company, topic, limit)
+
+
+@mcp.tool()
+def read_blind_post(url: str) -> dict[str, str]:
+    """Read one public post and its available comments, capped at about 6,000 characters."""
+    return api.read_blind_post(url)
+
+
+@mcp.tool()
+def research_company(
+    company: str,
+    question: str,
+    max_posts: int = DEFAULT_POST_LIMIT,
+) -> dict[str, Any]:
+    """Return topic-matched Blind evidence for a natural-language question, not a verdict."""
+    return api.research_company(company, question, max_posts)
+
+
+@mcp.tool()
+def deep_dive_company(
+    company: str,
+    areas: list[str] | None = None,
+    max_posts_per_area: int = 5,
+) -> dict[str, Any]:
+    """Return public Blind evidence grouped by requested checklist areas (all 10 by default)."""
+    return api.deep_dive_company(company, areas, max_posts_per_area)
+
+
+def main() -> None:
+    """Run the public MCP stdio adapter."""
+    mcp.run()
+
+
+if __name__ == "__main__":
+    main()

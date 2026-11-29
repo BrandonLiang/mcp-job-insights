@@ -1,0 +1,50 @@
+"""Offline integration test for the public MCP stdio adapter."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+SERVER_PATH = REPOSITORY_ROOT / "server.py"
+EXPECTED_TOOLS = {
+    "deep_dive_company",
+    "get_company_topics",
+    "read_blind_post",
+    "research_company",
+    "search_blind",
+}
+
+
+@pytest.mark.integration
+def test_stdio_lists_tools_and_calls_local_topic_api() -> None:
+    with tempfile.TemporaryDirectory(prefix="job-insights-cache-") as cache_dir:
+        environment = os.environ.copy()
+        environment["JOB_INSIGHTS_CACHE_DIR"] = cache_dir
+        parameters = StdioServerParameters(
+            command=sys.executable,
+            args=[str(SERVER_PATH)],
+            env=environment,
+        )
+        asyncio.run(_check_stdio(parameters))
+
+
+async def _check_stdio(parameters: StdioServerParameters) -> None:
+    async with stdio_client(parameters) as (read_stream, write_stream):
+        async with ClientSession(read_stream, write_stream) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            assert {tool.name for tool in tools.tools} == EXPECTED_TOOLS
+            result = await session.call_tool(
+                "get_company_topics", {"company": "Tekion"}
+            )
+            assert not result.isError
+            topics = result.structuredContent["result"]
+            assert len(topics) == 10

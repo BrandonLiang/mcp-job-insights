@@ -1,0 +1,32 @@
+# Current progress
+
+## Progress
+
+- Diagnosed PR #1 CI setup failure as invalid `astral-sh/setup-uv@v10` ref; updated CI and release workflows to published `v10.4.0`.
+
+- Onboarded to the README roadmap and confirmed the `init` branch is at the same initial commit as `main`.
+- Implemented M0: public Blind topic-page client, robots.txt checks, honest User-Agent, 1.5-second spacing, six-hour disk cache, and five MCP tools.
+- Live-verified the five tools over stdio, including source post comments and a three-area deep dive.
+- Updated roadmap status to avoid presenting M2–M4 as implemented in this checkout; independent review found and fixed redirect-policy and documentation issues.
+- Committed M0 as `e7927a9` and pushed `init`; corrected the final roadmap sequence after review.
+- Added final status commit `67e7e40` and pushed; PR creation failed because the connected GitHub integration returns 404 for this private repository (it only exposes `BrandonLiang/rsi_coach`).
+- User clarified that a PR already exists. This turn adds the library/MCP boundary and Make/uv workflow to the existing branch; no new PR is needed.
+- Implemented `JobInsightsAPI` in `job_insights/`, kept `server.py` as a thin adapter, and added `DESIGN.md`.
+- Added Python 3.12 uv project metadata and lock, exported requirements, Make targets, and offline unit/integration tests.
+- Verification: 5 unit tests and 1 MCP stdio integration test pass; fresh-cache live e2e passes against Blind.
+- Added GitHub Actions CI for PR/branch unit and integration checks and a tagged PyPI/Registry release pipeline using OIDC. Added the `server.json` draft and the proposed registry listing copy in README; M5 remains pending until PyPI/Registry configuration and publication.
+- Addressed the self-review finding in `test_client.py`: e2e now requires non-empty post text and applies the size cap without requiring a comment label on the selected post.
+- Commit `9ce9559` pushed to `origin/init`; it updates the existing PR head. Working tree is clean.
+
+## Design decisions
+
+- Follow the README's public-only, no-login, no-evasion access policy.
+- Keep the agent responsible for synthesizing evidence; tools return source-linked posts and limitations.
+
+## TODOs
+
+- Commit and push the self-review fixes to `init` so they appear in the existing PR.
+
+## Thoughts and insights
+
+- `README.md` is currently modified before implementation; preserve its roadmap content when updating it.
