@@ -30,10 +30,11 @@ any thread.
 | `culture_reviews(company)` | Glassdoor / Fishbowl / Comparably / Reddit | **M4 planned; not implemented here.** Culture, WLB, red flags, benefits from review sites. |
 
 Compensation also comes from a **separate, first-party MCP server**:
-**Levels.fyi** (`https://mcp.levels.fyi/comp-benchmark`, 40 tools — salary
-percentiles by level, company pay ladders, new-offer equity, company
-comparisons, vesting schedules). See Milestone M1 below; it is registered
-alongside this server, not inside it.
+**Levels.fyi** (`https://mcp.levels.fyi/`). Its free individual server provides
+pay and job tools and can be registered alongside this server; it is not part
+of `job-insights`. Levels.fyi also offers a separate employer compensation
+benchmark MCP at `https://mcp.levels.fyi/comp-benchmark`, with additional
+benchmarking tools and paid-plan access. See Milestone M1 below.
 
 ## Design principle: two interfaces, one implementation
 
@@ -94,13 +95,12 @@ the global trending sidebar; topic pages that return unrelated content are
 filtered by topic keywords. The stdio smoke client exercises all five tools.
 
 ### M1 — Compensation via Levels.fyi MCP ✅ DONE (2026-11-26)
-No code — Levels.fyi ships a first-party MCP server. Register it alongside
-this one (config below). Free tier for individuals: add the server URL, sign
-in with your Levels.fyi account, ask in plain English. 40 tools, incl.
-`get-salary-percentiles`, `get-company-pay-ladder`, `get-company-comparison`,
-`get-new-salary-submission-equity`, `get-vesting-schedules`. Full API/MCP
-access is Enterprise; the free server is the individual tier. 1M+ verified
-data points, 5,000+ companies.
+No code — Levels.fyi ships a first-party MCP server. The free individual
+server provides compensation and job tools; a free sign-in adds more company
+data and a higher rate limit. The separate employer Compensation Data MCP
+provides advanced benchmarking tools, including percentiles, company
+comparisons and pay ladders, and requires employer access. Register the
+individual server alongside this one using the Claude Code command below.
 
 ### M2 — Immigration & work authorization via MyVisaJobs 🧭 PLANNED
 Implement `visa_sponsorship(company)` using public MyVisaJobs employer search
@@ -191,6 +191,16 @@ Register this server:
 claude mcp add --scope user job-insights -- /path/to/mcp-job-insights/.venv/bin/python /path/to/mcp-job-insights/server.py
 ```
 
+Register the free Levels.fyi server separately:
+
+```bash
+claude mcp add --scope user --transport http levels-fyi https://mcp.levels.fyi/
+```
+
+This connects the individual compensation and jobs server. The employer
+benchmark server is a separate product and uses
+`https://mcp.levels.fyi/comp-benchmark` with Levels.fyi employer access.
+
 Or in `~/.claude.json` / `.mcp.json`, together with Levels.fyi (M1):
 
 ```json
@@ -202,7 +212,7 @@ Or in `~/.claude.json` / `.mcp.json`, together with Levels.fyi (M1):
     },
     "levels-fyi": {
       "type": "http",
-      "url": "https://mcp.levels.fyi/comp-benchmark"
+      "url": "https://mcp.levels.fyi/"
     }
   }
 }
@@ -224,7 +234,7 @@ command = "/path/to/mcp-job-insights/.venv/bin/python"
 args = ["/path/to/mcp-job-insights/server.py"]
 
 [mcp_servers.levels-fyi]
-url = "https://mcp.levels.fyi/comp-benchmark"
+url = "https://mcp.levels.fyi/"
 ```
 
 Then in Codex: `research Tekion culture on Blind` — Codex will call

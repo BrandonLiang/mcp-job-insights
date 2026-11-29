@@ -10,6 +10,7 @@
 - Added regression coverage for HP, 3M, AT&T, and an unmatchable one-character company name.
 - Verification passed: 9 offline unit tests, 1 MCP stdio integration test, and fresh-cache live e2e smoke against public Blind pages.
 - Self-review finding addressed: the live e2e smoke check now requires non-empty post text and respects the 6,000-character cap without assuming every chosen public post has comments.
+- README now documents the free Levels.fyi individual MCP setup for Claude Code, and distinguishes it from the separate employer benchmark MCP endpoint.
 
 ## Active work
 
