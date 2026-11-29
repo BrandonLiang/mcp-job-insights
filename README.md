@@ -182,10 +182,12 @@ and `requirements.txt` is an exported compatibility file. The server keeps
 its six-hour response cache under `~/.cache/job-insights` by default. Set
 `JOB_INSIGHTS_CACHE_DIR` to use another writable location.
 
+Every documented make target creates `.venv` if needed and installs the locked
+`requirements.txt` dependencies into it before running the requested target.
 Use `make help` to list targets. Common commands are `make resolve`,
-`make update`, `make install`, `make unit`, `make integration`, `make e2e`,
-and `make instructions`. Unit and integration tests do not make live Blind
-requests; `make e2e` does.
+`make update-requirements`, `make update`, `make install`, `make unit`,
+`make integration`, `make e2e`, and `make instructions`. Unit and integration
+tests do not make live Blind requests; `make e2e` does.
 
 `pyproject.toml` constrains `mcp[cli]` to version 1 because this server uses
 the v1 FastMCP API. Resolve and install dependencies through `uv`; use
