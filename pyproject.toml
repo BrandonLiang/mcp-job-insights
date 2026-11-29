@@ -22,7 +22,7 @@ dev = ["pytest>=8,<9"]
 
 [tool.setuptools]
 packages = ["job_insights"]
-py-modules = ["blind_client", "server"]
+py-modules = ["blind_client", "myvisajobs_client", "server"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

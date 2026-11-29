@@ -2,6 +2,9 @@
 
 ## Current state
 
+- Implemented M2 `visa_sponsorship(company)` with a MyVisaJobs source client, filing-count parser, explicit L-1/O-1 limitation, source links, and browser fallback when automated access is disallowed or cannot be verified. Unit verification passed (13 tests); MCP stdio integration verification passed (1 test). PR creation remains.
+- PR #2 check failure isolated to Registry manifest description exceeding the 100-character limit; shortened the description to satisfy the validator.
+- Split automated tests into `tests/unit/` and `tests/integration/`; updated make targets and README to select/document directories directly. Unit passed (13 tests) and integration passed (1 test) after adjusting the integration harness root path.
 - Fixed PR #1 CI setup failure: `astral-sh/setup-uv@v10` is not a resolvable Git tag; CI and release workflows now pin the published `v10.4.0` tag.
 
 - The user confirms an M0 PR already exists; implementation and build changes are pushed to its `init` head branch.
@@ -32,5 +35,5 @@
 
 - Blind access is limited to public topic and post pages; `/search/`, authentication, and access-control workarounds are excluded.
 - Empty search results are reported as lack of matching public evidence, never as proof that a policy does not exist.
-- The follow-on checklist begins after M2–M4 because the M2 source tool is not yet implemented.
+- M2 adds the first non-Blind research source. M3–M4 remain planned; follow-on work can now resume at M3.
 - The current library API is `job_insights.JobInsightsAPI`; the MCP transport delegates to it.
