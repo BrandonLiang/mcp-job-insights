@@ -12,6 +12,7 @@
 - Self-review finding addressed: the live e2e smoke check now requires non-empty post text and respects the 6,000-character cap without assuming every chosen public post has comments.
 - README now documents the free Levels.fyi individual MCP setup for Claude Code, and distinguishes it from the separate employer benchmark MCP endpoint.
 - Added planned M5 for packaging and publishing `mcp-job-insights` to the official MCP Registry, and documented registry-based installation as the planned end-user path while retaining local setup instructions for contributors.
+- Updated Make targets so every target except the venv bootstrap itself depends on `venv`; the target creates `.venv` only when missing and checks that it uses Python 3.12.
 
 ## Active work
 
