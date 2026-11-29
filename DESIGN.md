@@ -24,6 +24,15 @@ evidence = insights.research_company(
 )
 ```
 
+M2 adds ``MyVisaJobsClient`` for public H-1B LCA and green-card LC employer
+filing evidence. ``JobInsightsAPI.visa_sponsorship`` shapes the reusable
+result and ``server.py`` exposes it as one MCP tool. As with Blind, the source
+client owns HTTP policy, caching, request spacing, and HTML parsing. It checks
+robots.txt before searching and returns a browser fallback when access is
+blocked, permission cannot be verified, or the page layout is unknown. Counts
+are historical filing records, not hires or a guarantee for a role; L-1/O-1
+are explicitly outside the public filing data returned here.
+
 Add future sources as separate clients and library services. Keep source
 selection and research orchestration in the library layer; MCP wrappers
 should stay thin and should not contain source-specific business logic.

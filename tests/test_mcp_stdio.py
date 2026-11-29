@@ -20,6 +20,7 @@ EXPECTED_TOOLS = {
     "read_blind_post",
     "research_company",
     "search_blind",
+    "visa_sponsorship",
 }
 
 

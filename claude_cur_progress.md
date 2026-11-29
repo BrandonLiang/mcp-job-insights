@@ -2,6 +2,7 @@
 
 ## Progress
 
+- On branch `m2`, implemented M2 MyVisaJobs employer filing evidence through `visa_sponsorship(company)`, including robots fail-closed handling, caching/spacing, provenance, browser fallback, and offline test coverage. Verification passed: 13 unit tests and 1 MCP stdio integration test. PR creation remains.
 - Diagnosed PR #1 CI setup failure as invalid `astral-sh/setup-uv@v10` ref; updated CI and release workflows to published `v10.4.0`.
 
 - Onboarded to the README roadmap and confirmed the `init` branch is at the same initial commit as `main`.

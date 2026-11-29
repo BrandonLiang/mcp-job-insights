@@ -35,10 +35,10 @@ areas with `deep_dive_company`, search one topic with `search_blind`, and open
 a public thread with `read_blind_post`. Results include source URLs and
 evidence for the agent to synthesize.
 
-The implemented source is Blind's public company topic and post pages. The
-server does not log in or use Blind's `/search/` endpoint. MyVisaJobs,
-Layoffs.fyi/WARN/SEC EDGAR, and review sites are planned M2–M4 sources, not
-queried by this release. Levels.fyi is a separate MCP server that can be
+The implemented sources are Blind's public company topic and post pages and
+MyVisaJobs public employer filing search. The server does not log in or use
+Blind's `/search/` endpoint. Layoffs.fyi/WARN/SEC EDGAR and review sites remain
+planned M3–M4 sources. Levels.fyi is a separate MCP server that can be
 registered alongside this one; its tools are not bundled here.
 
 **Initial package metadata:** PyPI distribution `job-insights`, version
@@ -54,7 +54,7 @@ is required. Registry publishing is planned under M5.
 | `read_blind_post(url)` | Blind | **M0 implemented.** Full text (capped ~6,000 chars) of one public Blind post, comments included. |
 | `research_company(company, question, max_posts)` | Blind | **M0 implemented.** Expands a question into the right Blind topics, fetches those topic pages, ranks threads against the question, returns the top threads with sources. The *agent* synthesizes the answer — the tool returns evidence, not a verdict. |
 | `deep_dive_company(company, areas, max_posts_per_area)` | Blind | **M0 implemented.** The full 10-area checklist in one call. Pass `areas` to run a subset. |
-| `visa_sponsorship(company)` | MyVisaJobs (DOL/USCIS filings) | **M2 planned; not implemented here.** H-1B (LCA) and green-card (LC/PERM) sponsorship counts, visa rank, overview URL. |
+| `visa_sponsorship(company)` | MyVisaJobs public employer search | **M2 implemented.** H-1B LCA and green-card LC filing counts with source links, limitations, and a browser fallback. |
 | `layoff_history(company)` | Layoffs.fyi / WARN / SEC EDGAR | **M3 planned; not implemented here.** Dated layoff events with headcounts and sources. |
 | `culture_reviews(company)` | Glassdoor / Fishbowl / Comparably / Reddit | **M4 planned; not implemented here.** Culture, WLB, red flags, benefits from review sites. |
 
@@ -131,11 +131,16 @@ provides advanced benchmarking tools, including percentiles, company
 comparisons and pay ladders, and requires employer access. Register the
 individual server alongside this one using the Claude Code command below.
 
-### M2 — Immigration & work authorization via MyVisaJobs 🧭 PLANNED
-Implement `visa_sponsorship(company)` using public MyVisaJobs employer search
-results for DOL LCA and green-card labor certification counts. Keep L-1/O-1
-clearly marked as having no public filing database and preserve the browser
-fallback if employer details block automated access.
+### M2 — Immigration & work authorization via MyVisaJobs ✅ IMPLEMENTED
+`visa_sponsorship(company)` returns MyVisaJobs public employer search evidence
+for H-1B Labor Condition Applications (LCAs) and green-card Labor
+Certifications (LCs), with employer profile and search source URLs. Counts are
+filing history, not headcounts, approvals, or a promise that a specific role
+will be sponsored; LCA totals may include transfers, renewals, amendments, and
+worksite changes. L-1/O-1 have no comparable public employer filing database in
+this tool. If MyVisaJobs blocks access, its robots policy cannot be verified,
+or its page layout is unrecognized, the result reports that clearly and
+includes a browser-search fallback. No access-control workaround is attempted.
 
 ### M3 — Layoffs via Layoffs.fyi + WARN + EDGAR 🧭 PLANNED
 `layoff_history(company)`: dated events with headcounts and sources.
@@ -200,8 +205,9 @@ company pages, and do so in the most defensible way I could find:
   permission from Teamblind. If Blind asks us to stop, we stop.
 
 The same rules apply to every source added in M2–M4: public pages or
-official APIs only, honest identification, cache + spacing, fail loudly,
-no evasion. payband-mcp's stance is the model here — it refused to spoof a
+official APIs only, honest identification, cache + spacing, fail closed when
+robots permission cannot be verified, report blocks clearly, and do not evade
+access controls. payband-mcp's stance is the model here — it refused to spoof a
 browser UA to beat Blind's WAF and pivoted to job-board APIs instead.
 
 Prior art worth reading before you extend this:
@@ -362,7 +368,7 @@ pay bands), prefer the official sources (MyVisaJobs, WARN/EDGAR,
 Levels.fyi) over Blind; use Blind for what it's actually for — what it
 feels like inside, and rumors labelled as rumors.
 
-## What to build next (after M2–M5)
+## What to build next (after M3–M5)
 
 1. **A second company, live.** Run `deep_dive_company` and
    `research_company` on a company you know well (e.g. your current / past
