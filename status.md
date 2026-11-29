@@ -2,6 +2,8 @@
 
 ## Current state
 
+- Fixed PR #1 CI setup failure: `astral-sh/setup-uv@v10` is not a resolvable Git tag; CI and release workflows now pin the published `v10.4.0` tag.
+
 - The user confirms an M0 PR already exists; implementation and build changes are pushed to its `init` head branch.
 - Added `JobInsightsAPI` as an importable library façade and reduced `server.py` to a FastMCP adapter.
 - Added `pyproject.toml`, Python 3.12 pin, `uv.lock`, generated requirements export, Makefile/targets.mk, and unit/integration/e2e workflows.

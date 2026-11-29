@@ -2,6 +2,8 @@
 
 ## Progress
 
+- Diagnosed PR #1 CI setup failure as invalid `astral-sh/setup-uv@v10` ref; updated CI and release workflows to published `v10.4.0`.
+
 - Onboarded to the README roadmap and confirmed the `init` branch is at the same initial commit as `main`.
 - Implemented M0: public Blind topic-page client, robots.txt checks, honest User-Agent, 1.5-second spacing, six-hour disk cache, and five MCP tools.
 - Live-verified the five tools over stdio, including source post comments and a three-area deep dive.
