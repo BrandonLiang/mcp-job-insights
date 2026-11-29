@@ -13,6 +13,7 @@
 - README now documents the free Levels.fyi individual MCP setup for Claude Code, and distinguishes it from the separate employer benchmark MCP endpoint.
 - Added planned M5 for packaging and publishing `mcp-job-insights` to the official MCP Registry, and documented registry-based installation as the planned end-user path while retaining local setup instructions for contributors.
 - Added `update-requirements` as the shared prerequisite for documented make commands. It creates or validates the Python 3.12 venv, then synchronizes `requirements.txt` into it before running the requested task.
+- Expanded M5 in README with registry identity and PyPI ownership marker, versioned PyPI release, `server.json` packaging/validation, `mcp-publisher` publishing, and registry verification/install-guide updates.
 
 ## Active work
 

@@ -123,12 +123,25 @@ blocks automation, the tool reports the block and the browser fallback
 rather than evading it. Benefits detail has no good aggregator anywhere.
 
 ### M5 — Publish to the official MCP Registry 🧭 PLANNED
-Package the server for repeatable installation, add and validate a
-`server.json` registry manifest, and publish it to the
-[official MCP Registry](https://registry.modelcontextprotocol.io/). Update
-the user installation guide to install `mcp-job-insights` from its registry
-listing through a compatible MCP client, rather than requiring a local
-checkout. Keep the local setup below for development and contributing.
+Release the Python package and publish its install metadata to the
+[official MCP Registry](https://registry.modelcontextprotocol.io/):
+
+1. Choose the registry server identity (for GitHub publishing, the
+   `io.github.<owner>/<server>` namespace) and add the matching
+   `mcp-name: <server-identity>` marker to the package README. The Registry
+   uses this marker to verify that the PyPI package belongs to the listing.
+2. Tag a versioned release, build the Python distribution, and publish the
+   matching version to PyPI. The current distribution name is `job-insights`;
+   the registry identity and PyPI package name are separate identifiers.
+3. Add a `server.json` that references that exact PyPI package version and
+   describes its `uvx` runtime and stdio transport. Validate the manifest,
+   authenticate with `mcp-publisher`, and publish it to the Registry.
+4. Verify the listing in the Registry and update the user installation guide
+   to install `mcp-job-insights` through an MCP client that supports Registry
+   listings. Keep the local setup below for development and contributing.
+
+The Registry stores metadata, not the package itself. Clients use the listing
+to obtain the PyPI distribution and launch this stdio server locally.
 
 ## How it works (the honest version)
 
